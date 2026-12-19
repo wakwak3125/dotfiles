@@ -264,6 +264,39 @@ merge_claude_settings() {
   echo "==> Merged WorktreeCreate hook, dotfiles plugins and ccstatusline statusLine into $claude_settings"
 }
 
+merge_agy_settings() {
+  local source="$ROOT/agents/agy/global/settings.json"
+  local agy_settings="$HOME/.gemini/antigravity-cli/settings.json"
+  local agy_settings_tmp
+
+  # settings.json は trustedWorkspaces やモデル選択など端末固有の状態も持つため symlink せず、
+  # 共通化したいキーだけを上書きマージする
+  if [[ ! -f "$source" ]]; then
+    echo "==> WARN: $source not found, skipping Antigravity CLI settings merge" >&2
+    return 0
+  fi
+  if ! command -v jq &>/dev/null; then
+    echo "==> WARN: jq not found, skipping Antigravity CLI settings merge" >&2
+    return 0
+  fi
+
+  ensure_dir "$(dirname "$agy_settings")"
+  agy_settings_tmp="$(mktemp)"
+  if [[ -s "$agy_settings" ]]; then
+    jq -s '.[0] * .[1]' "$agy_settings" "$source" > "$agy_settings_tmp"
+  else
+    jq '.' "$source" > "$agy_settings_tmp"
+  fi
+  chmod 600 "$agy_settings_tmp"
+
+  if [[ -f "$agy_settings" ]] && cmp -s "$agy_settings" "$agy_settings_tmp"; then
+    rm -f "$agy_settings_tmp"
+    return 0
+  fi
+  mv "$agy_settings_tmp" "$agy_settings"
+  echo "==> Merged Antigravity CLI settings into $agy_settings"
+}
+
 install_agent_skills() {
   bash "$ROOT/script/install-agent-skills.sh"
 }
@@ -401,6 +434,7 @@ run_step "Removed tmux switcher cleanup" cleanup_removed_tmux_switchers
 run_step "Claude runtime config symlinks" link_claude_config
 run_step "Agent global docs symlinks" link_agent_global_docs
 run_step "Claude settings merge" merge_claude_settings
+run_step "Antigravity CLI settings merge" merge_agy_settings
 
 # ================================================
 # ツールのインストール

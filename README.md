@@ -15,11 +15,11 @@
 
 Common config symlinks for zsh, Neovim, tmux, herdr, sheldon, mise, starship, git, and agent runtime files are managed by `bootstrap.sh`. Codex profiles are rendered with `$HOME` expanded. Personal skills are installed with `gh skill` for Claude Code and Codex when the local GitHub CLI supports it.
 
-Bootstrap installs Antigravity CLI (`agy`) via mise. It shares Codex’s global instructions through `~/.gemini/AGENTS.md` and reads `~/.agents/skills/` directly. Run `agy login` with your Google account (or `agy login --no-browser` over SSH), then check your quota with `agy usage`.
+Bootstrap installs Antigravity CLI (`agy`) via mise, merges `agents/agy/global/settings.json` (`agentMode: "auto"`) into `~/.gemini/antigravity-cli/settings.json` while preserving machine-local keys, shares Codex’s global instructions through `~/.gemini/AGENTS.md`, and reads `~/.agents/skills/` directly. Run `agy login` with your Google account (or `agy login --no-browser` over SSH), then check your quota with `agy usage`.
 
 ## Ubuntu Notes
 
-- `script/linux.sh` installs CLI dependencies with `apt-get`, installs sheldon into `~/.local/bin`, and changes the login shell to zsh.
+- `script/linux.sh` installs CLI dependencies with `apt-get`, installs sheldon into `~/.local/bin`, configures an AppArmor profile (`/etc/apparmor.d/agy`) when `kernel.apparmor_restrict_unprivileged_userns` is enabled so Antigravity CLI’s terminal sandbox and `auto` mode work, and changes the login shell to zsh.
 - On desktop machines it also installs `wl-clipboard`/`xclip` and links Ghostty, Zed, and Terminator configs. The apps themselves are not installed (e.g. `sudo snap install ghostty --classic`).
 - Neovim switches the IME back to `xkb:us::eng` via `ibus` when leaving insert mode.
 - The Karabiner-based "IME off on Ctrl+T" is macOS only.

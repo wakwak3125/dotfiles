@@ -10,7 +10,9 @@ WSL2 の場合、Windows 側ターミナル (WezTerm 等) の設定はこのリ�
 
 ```
 dotfiles/
-├── agents/           # Claude Code / Codex 向け agent 共通資産
+├── agents/           # Claude Code / Codex / Antigravity CLI 向け agent 共通資産
+│   ├── agy/          # Antigravity CLI 用設定
+│   │   └── global/settings.json  # 全マシン共通設定 (agentMode: auto 等。~/.gemini/antigravity-cli/settings.json へマージ)
 │   ├── claude/       # Claude Code 用ドキュメント
 │   │   └── global/CLAUDE.md      # 全プロジェクト共通の個人指示 (-> ~/.claude/CLAUDE.md)
 │   ├── codex/        # Codex 用ドキュメント (中身は claude/ 側と同一に保つ)
@@ -48,7 +50,7 @@ dotfiles/
 │   ├── link-claude-agents.sh # dotfiles と agent-private の subagent 定義を ~/.claude/agents に張る
 │   ├── install-neovim.sh    # Neovim インストーラ
 │   ├── macos.sh             # macOS 専用セットアップ (Homebrew, GUI app config 等)
-│   ├── linux.sh             # Ubuntu (ネイティブ/WSL2) 専用セットアップ (apt, sheldon, zsh へ chsh, デスクトップ時は GUI app config/GNOME 設定)
+│   ├── linux.sh             # Ubuntu (ネイティブ/WSL2) 専用セットアップ (apt, sheldon, agy 用 AppArmor プロファイル, zsh へ chsh, デスクトップ時は GUI app config/GNOME 設定)
 │   ├── wsl.sh               # linux.sh への互換ラッパー
 │   ├── install-tools-macos.sh # macos.sh への互換ラッパー
 │   ├── git-wt-herdr-hook.sh # git-wt の herdr 連携 hook (作成/削除時に herdr tab 操作)
