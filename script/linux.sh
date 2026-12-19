@@ -128,6 +128,49 @@ if is_wsl; then
   fi
 fi
 
+# Antigravity CLI (agy) の Terminal Sandbox / auto モードは Linux の unprivileged userns を使う。
+# Ubuntu の AppArmor 制限が有効な環境では、システム全体の制限を緩めず agy の実体バイナリだけに
+# userns を許可するプロファイルを配置する (AppArmor は symlink 解決後の実パスで判定するため
+# mise のバージョン配下の antigravity をワイルドカードで指定する)
+setup_agy_apparmor() {
+  local restrict_file="/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+  local profile_path="/etc/apparmor.d/agy"
+  local abi exec_path_rule="" profile_content
+
+  [[ -r "$restrict_file" ]] && [[ "$(cat "$restrict_file")" == "1" ]] || return 0
+  command -v apparmor_parser &>/dev/null && [[ -d /etc/apparmor.d ]] || return 0
+
+  if [[ -f /etc/apparmor.d/abi/5.0 ]]; then
+    abi="5.0"
+    exec_path_rule=$'\n  @{exec_path} mr,'
+  elif [[ -f /etc/apparmor.d/abi/4.0 ]]; then
+    abi="4.0"
+  else
+    echo "==> WARN: unsupported AppArmor ABI in /etc/apparmor.d/abi, skipping agy profile" >&2
+    return 0
+  fi
+
+  profile_content="abi <abi/${abi}>,
+include <tunables/global>
+
+profile agy /home/*/.local/share/mise/installs/agy/*/antigravity flags=(unconfined) {
+  userns,${exec_path_rule}
+
+  include if exists <local/agy>
+}"
+
+  if [[ -f "$profile_path" ]] && [[ "$(cat "$profile_path")" == "$profile_content" ]]; then
+    echo "==> AppArmor profile for agy already up to date"
+    return 0
+  fi
+
+  echo "==> Installing AppArmor profile for agy (sudo required)..."
+  printf '%s\n' "$profile_content" | sudo tee "$profile_path" >/dev/null
+  sudo apparmor_parser -r "$profile_path"
+}
+
+setup_agy_apparmor
+
 # ログインシェルを zsh にする (macOS は既定で zsh)
 zsh_bin="$(command -v zsh || true)"
 if [[ -n "$zsh_bin" ]] && [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_bin" ]]; then
