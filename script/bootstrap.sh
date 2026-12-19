@@ -177,12 +177,12 @@ link_claude_config() {
 
 link_agent_global_docs() {
   # グローバル agent docs (全プロジェクト共通の個人用指示)
-  # Claude Code は ~/.claude/CLAUDE.md、Codex は ~/.codex/AGENTS.md を参照する。
-  # 中身は同一に保つが、エージェント固有指示のためファイルは分ける。
+  local agents_doc="$ROOT/agents/codex/global/AGENTS.md"
   ensure_dir "$HOME/.claude"
   ensure_dir "$HOME/.codex"
   link_file "$ROOT/agents/claude/global/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
-  link_file "$ROOT/agents/codex/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  link_file "$agents_doc" "$HOME/.codex/AGENTS.md"
+  link_file "$agents_doc" "$HOME/.gemini/AGENTS.md"
 }
 
 AGENT_PRIVATE_DIR="${AGENT_PRIVATE_DIR:-$HOME/src/github.com/wakwak3125/agent-private}"

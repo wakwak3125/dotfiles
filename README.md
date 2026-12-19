@@ -15,6 +15,8 @@
 
 Common config symlinks for zsh, Neovim, tmux, herdr, sheldon, mise, starship, git, and agent runtime files are managed by `bootstrap.sh`. Codex profiles are rendered with `$HOME` expanded. Personal skills are installed with `gh skill` for Claude Code and Codex when the local GitHub CLI supports it.
 
+Bootstrap installs Antigravity CLI (`agy`) via mise. It shares Codex’s global instructions through `~/.gemini/AGENTS.md` and reads `~/.agents/skills/` directly. Run `agy login` with your Google account (or `agy login --no-browser` over SSH), then check your quota with `agy usage`.
+
 ## Ubuntu Notes
 
 - `script/linux.sh` installs CLI dependencies with `apt-get`, installs sheldon into `~/.local/bin`, and changes the login shell to zsh.
