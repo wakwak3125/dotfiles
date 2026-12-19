@@ -409,6 +409,7 @@ run_step "Neovim install" bash "$ROOT/script/install-neovim.sh"
 run_step "mise install bootstrap" install_mise
 run_step "mise tool install" run_mise_install
 export_tool_paths
+run_step "Codex config merge" mise exec -- uv run --no-project --with tomlkit python "$ROOT/script/merge-codex-config.py"
 
 # ghq root (~/src) の作成と設定確認 (mise で ghq が入った後に実行する)
 run_step "ghq setup" setup_ghq
