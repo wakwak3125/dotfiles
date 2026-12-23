@@ -299,9 +299,9 @@ async function extractPr(command, args, cwd) {
   return parts;
 }
 
-// pr-writing skill の規範のうち、文面の意味を読まずに判定できるものだけを確認する
+// pr-writing skill と pstack の opening-a-pr の規範のうち、文面の意味を読まずに判定できるものだけを確認する
 const PR_TITLE_MAX = 60;
-const PR_BODY_MAX_LINES = 10;
+const PR_BODY_MAX_LINES = 40;
 const PR_TICKET_AT_HEAD = /^(?:\w+(?:\([^)]*\))?!?:\s*)?\[?[A-Z][A-Z0-9]+-\d+\b/;
 const PR_BANNED_PHRASES = [
   /と考えられます/,
@@ -335,7 +335,7 @@ function prNormLines(title, body) {
           !/^https:\/\/claude\.ai\/code\/session_\S+$/.test(l.trim()),
       );
     if (counted.length > PR_BODY_MAX_LINES) {
-      lines.push(`- body: 本文が ${counted.length} 行あり、上限の ${PR_BODY_MAX_LINES} 行を超えている (pr-writing)`);
+      lines.push(`- body: 本文が ${counted.length} 行あり、上限の ${PR_BODY_MAX_LINES} 行を超えている (pstack opening-a-pr)`);
     }
     for (const phrase of PR_BANNED_PHRASES) {
       const found = phrase.exec(body);
