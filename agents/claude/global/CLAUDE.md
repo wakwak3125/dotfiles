@@ -45,7 +45,7 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 ## 開発の進め方 (pstack)
 
 - 開発の作業 (調査・設計・実装・バグ修正・リファクタリング・レビュー・PR の作成と追跡・長時間の自律作業) には [pstack](https://github.com/backnotprop/pstack) を使う。厳密さが要る作業は poteto-mode から始め、playbook と skill の選択を任せる
-  - 起動: Claude Code は `/pstack:poteto-mode`、Codex は `$poteto-mode`、Antigravity は `/poteto-mode`。どれを使うか迷ったら poteto-help
+  - 起動: Claude Code と Antigravity は `/pstack:poteto-mode`、Codex は `$poteto-mode`。どれを使うか迷ったら poteto-help
   - pstack の skill は Cursor の名前で書かれている。各 harness のアダプタ (pstack の `docs/harness/`) で読み替え、Cursor 専用の機能 (`deslop`、Bugbot、Automations など) はアダプタの指示どおり飛ばす
 - 個人の skill・subagent や org の skill と役割が重なるときは pstack を優先する。自前の仕組みは pstack にない部分 (日本語の文章規範、ドメイン知識、org のチケット運用) にだけ使う
 - このファイルの規約との関係:

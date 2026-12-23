@@ -329,6 +329,16 @@ install_claude_plugins() {
   claude plugin update pstack@cursor-plugins
 }
 
+install_agy_plugins() {
+  # skill で入れると pstack の docs/ (Antigravity 向けの読み替え表) が付かず、組み込みの /swarm ともぶつかるため plugin で入れる。
+  # install は導入済みでも置き換えて成功で返るので、更新もこれで済む
+  if ! command -v agy &>/dev/null; then
+    echo "==> WARN: agy not found, skipping Antigravity plugin install" >&2
+    return 0
+  fi
+  agy plugin install https://github.com/backnotprop/pstack
+}
+
 
 install_mise() {
   if ! command -v mise &>/dev/null && [[ ! -x "$HOME/.local/bin/mise" ]]; then
@@ -474,6 +484,9 @@ run_step "hunk skill link" link_hunk_skill
 
 # dotfiles の Claude Code plugin の導入 (依存の npm ci に mise の node を使うので mise の後に実行する)
 run_step "Claude plugin install" install_claude_plugins
+
+# pstack の Antigravity plugin の導入 (agy は mise で入るので mise の後に実行する)
+run_step "Antigravity plugin install" install_agy_plugins
 
 # 旧 wt (自前 Go 製) は git-wt へ移行済み。残存バイナリがあれば削除する
 run_step "Legacy wt cleanup" cleanup_legacy_wt

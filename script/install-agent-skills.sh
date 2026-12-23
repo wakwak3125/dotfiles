@@ -104,9 +104,6 @@ install_external_skill() {
   # 実体は ~/.agents/skills/<name> に置かれ、Claude Code 等へは symlink される
   local repo="$1"
   local skill_name="$2"
-  local -a agent_list
-  # -a を省くと検出した全 agent (PromptScript 等 global 非対応を含む) に入れようとするため、既定でも絞る
-  read -ra agent_list <<< "${3:-claude-code codex}"
 
   if ! command -v npx &>/dev/null; then
     warn "npx not found, skipping external skill $repo/$skill_name"
@@ -115,8 +112,39 @@ install_external_skill() {
 
   echo "==> Installing external skill $repo/$skill_name via skills.sh"
   # -y: 端末から実行すると確認プロンプトで止まるため抑止する
+  # -a: 未指定だと検出した全 agent (PromptScript 等 global 非対応を含む) に入れようとするため絞る
   # stdin を閉じる: 呼び出し元の while read が読んでいる external.tsv の残りの行を npx が読み切ってしまうため
-  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a "${agent_list[@]}" </dev/null
+  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a claude-code codex </dev/null
+}
+
+install_pstack_for_codex() {
+  # skills.sh で入れると ~/.agents/skills に置かれ、Antigravity も読んで plugin 版と二重になる。
+  # Codex は ~/.codex/skills も読むので、そこへ Codex 専用に置く
+  local repo_dir="$CACHE_ROOT/pstack"
+  local dest="$HOME/.codex/skills"
+  local record="$dest/.pstack-skills"
+  local skill_dir name
+
+  if [[ -d "$repo_dir/.git" ]]; then
+    git -C "$repo_dir" pull -q --ff-only || { warn "failed to update $repo_dir, skipping pstack for codex"; return 0; }
+  else
+    git clone -q --depth 1 https://github.com/backnotprop/pstack "$repo_dir" || { warn "failed to clone pstack, skipping pstack for codex"; return 0; }
+  fi
+
+  mkdir -p "$dest"
+  # upstream で消えた skill を残さないよう、前回入れた分を消してから入れ直す
+  if [[ -f "$record" ]]; then
+    while read -r name; do
+      [[ -n "$name" ]] && rm -rf "${dest:?}/$name"
+    done < "$record"
+  fi
+  : > "$record"
+  for skill_dir in "$repo_dir"/skills/*/; do
+    name="$(basename "$skill_dir")"
+    cp -R "$skill_dir" "$dest/$name"
+    echo "$name" >> "$record"
+  done
+  echo "==> Installed $(wc -l < "$record") pstack skills for codex into $dest"
 }
 
 remove_retired_skills() {
@@ -137,7 +165,7 @@ remove_retired_skills() {
 main() {
   require_gh_skill || return 0
 
-  local stage_root skill_path agents agent repo skill_name external_agents
+  local stage_root skill_path agents agent repo skill_name
   local -a agent_list
 
   stage_root="$CACHE_ROOT"
@@ -157,14 +185,15 @@ main() {
 
   # 外部 GitHub リポジトリ由来の skill (external.tsv で管理)
   if [[ -f "$EXTERNAL_MANIFEST" ]]; then
-    while IFS=$'\t' read -r repo skill_name external_agents; do
+    while IFS=$'\t' read -r repo skill_name; do
       [[ -n "$repo" ]] || continue
       [[ "$repo" == \#* ]] && continue
 
-      install_external_skill "$repo" "$skill_name" "${external_agents//,/ }"
+      install_external_skill "$repo" "$skill_name"
     done < "$EXTERNAL_MANIFEST"
   fi
 
+  install_pstack_for_codex
   remove_retired_skills
 }
 
