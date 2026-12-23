@@ -150,10 +150,11 @@ install_pstack_for_codex() {
 remove_retired_skills() {
   # gh skill はコピーで入れるため、manifest から消しても各マシンに残る。同じ名前の skill を後から別の入手元で入れ直したら、ここから外す
   local -a retired=(autopilot review-space spec-planner)
-  local agent skill dir
-  for agent in claude-code codex; do
+  local root skill dir
+  # gh 2.96 以降は Codex 向けを ~/.agents/skills に入れる。~/.codex/skills だけを見ると消し残り、Codex と Antigravity が読み続ける
+  for root in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.agents/skills"; do
     for skill in "${retired[@]}"; do
-      dir="$(skill_dir_for_agent "$agent")/$skill"
+      dir="$root/$skill"
       if [[ -e "$dir" || -L "$dir" ]]; then
         echo "==> Removing retired skill: $dir"
         rm -rf "$dir"
