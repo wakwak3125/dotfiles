@@ -2,5 +2,10 @@
 # gh skill は skills/<name>/SKILL.md レイアウトしか認識しないため、
 # repo 直下 SKILL.md 型の skill (herdr 等) は skills.sh で入れる。
 # -g (global) で ~/.agents/skills/ に実体、各 agent へ symlink される。
-# repo	skill
+# agents 列は省略すると claude-code,codex。
+# pstack は Claude Code には plugin で入れる (script/bootstrap.sh)。
+# Codex と Antigravity は ~/.agents/skills/ を共有するので、ここで入れれば両方に届く。
+# Codex の自動起動は mirror が足した agents/openai.yaml が止める。
+# repo	skill	agents
 ogulcancelik/herdr	herdr
+backnotprop/pstack	*	codex

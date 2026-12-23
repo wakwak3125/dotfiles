@@ -104,6 +104,9 @@ install_external_skill() {
   # 実体は ~/.agents/skills/<name> に置かれ、Claude Code 等へは symlink される
   local repo="$1"
   local skill_name="$2"
+  local -a agent_list
+  # -a を省くと検出した全 agent (PromptScript 等 global 非対応を含む) に入れようとするため、既定でも絞る
+  read -ra agent_list <<< "${3:-claude-code codex}"
 
   if ! command -v npx &>/dev/null; then
     warn "npx not found, skipping external skill $repo/$skill_name"
@@ -112,14 +115,29 @@ install_external_skill() {
 
   echo "==> Installing external skill $repo/$skill_name via skills.sh"
   # -y: 端末から実行すると確認プロンプトで止まるため抑止する
-  # -a: 未指定だと検出した全 agent (PromptScript 等 global 非対応を含む) に入れようとするため絞る
-  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a claude-code codex
+  # stdin を閉じる: 呼び出し元の while read が読んでいる external.tsv の残りの行を npx が読み切ってしまうため
+  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a "${agent_list[@]}" </dev/null
+}
+
+remove_retired_skills() {
+  # gh skill はコピーで入れるため、manifest から消しても各マシンに残る。同じ名前の skill を後から別の入手元で入れ直したら、ここから外す
+  local -a retired=(autopilot review-space spec-planner)
+  local agent skill dir
+  for agent in claude-code codex; do
+    for skill in "${retired[@]}"; do
+      dir="$(skill_dir_for_agent "$agent")/$skill"
+      if [[ -e "$dir" || -L "$dir" ]]; then
+        echo "==> Removing retired skill: $dir"
+        rm -rf "$dir"
+      fi
+    done
+  done
 }
 
 main() {
   require_gh_skill || return 0
 
-  local stage_root skill_path agents agent repo skill_name
+  local stage_root skill_path agents agent repo skill_name external_agents
   local -a agent_list
 
   stage_root="$CACHE_ROOT"
@@ -139,13 +157,15 @@ main() {
 
   # 外部 GitHub リポジトリ由来の skill (external.tsv で管理)
   if [[ -f "$EXTERNAL_MANIFEST" ]]; then
-    while IFS=$'\t' read -r repo skill_name; do
+    while IFS=$'\t' read -r repo skill_name external_agents; do
       [[ -n "$repo" ]] || continue
       [[ "$repo" == \#* ]] && continue
 
-      install_external_skill "$repo" "$skill_name"
+      install_external_skill "$repo" "$skill_name" "${external_agents//,/ }"
     done < "$EXTERNAL_MANIFEST"
   fi
+
+  remove_retired_skills
 }
 
 main "$@"

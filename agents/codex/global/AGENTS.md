@@ -42,6 +42,17 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 - **ランタイム管理**: mise (Go, Java 21, Node.js, Rust)
 - **プロンプト**: Starship
 
+## 開発の進め方 (pstack)
+
+- 開発の作業 (調査・設計・実装・バグ修正・リファクタリング・レビュー・PR の作成と追跡・長時間の自律作業) には [pstack](https://github.com/backnotprop/pstack) を使う。厳密さが要る作業は poteto-mode から始め、playbook と skill の選択を任せる
+  - 起動: Claude Code は `/pstack:poteto-mode`、Codex は `$poteto-mode`、Antigravity は `/poteto-mode`。どれを使うか迷ったら poteto-help
+  - pstack の skill は Cursor の名前で書かれている。各 harness のアダプタ (pstack の `docs/harness/`) で読み替え、Cursor 専用の機能 (`deslop`、Bugbot、Automations など) はアダプタの指示どおり飛ばす
+- 個人の skill・subagent や org の skill と役割が重なるときは pstack を優先する。自前の仕組みは pstack にない部分 (日本語の文章規範、ドメイン知識、org のチケット運用) にだけ使う
+- このファイルの規約との関係:
+  - 応答とコミットメッセージの言語、ブランチ名、worktree の置き場所はこのファイルに従う。pstack はこれらを決めない
+  - pstack の unslop と technical-writing は英語の文章を前提にしている。日本語の文章は japanese-tech-writing skill に従う
+  - コメントの要不要は pstack の no-comments で判断し、残すコメントは「コードコメントの書き方」に従って書く
+
 ## Git ワークフロー
 
 - 作業前に origin のベースブランチで rebase すること
@@ -52,7 +63,7 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 
 ## PR作成
 
-PR のタイトルと本文は pr-writing skill に従って書く。
+PR の構成は pstack の opening-a-pr playbook に従い、日本語の書き方は pr-writing skill に従う。
 
 ## org 固有設定
 
