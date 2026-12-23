@@ -113,7 +113,53 @@ install_external_skill() {
   echo "==> Installing external skill $repo/$skill_name via skills.sh"
   # -y: 端末から実行すると確認プロンプトで止まるため抑止する
   # -a: 未指定だと検出した全 agent (PromptScript 等 global 非対応を含む) に入れようとするため絞る
-  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a claude-code codex
+  # stdin を閉じる: 呼び出し元の while read が読んでいる external.tsv の残りの行を npx が読み切ってしまうため
+  npx --yes skills add "$repo" --skill "$skill_name" -g -y -a claude-code codex </dev/null
+}
+
+install_pstack_for_codex() {
+  # skills.sh で入れると ~/.agents/skills に置かれ、Antigravity も読んで plugin 版と二重になる。
+  # Codex は ~/.codex/skills も読むので、そこへ Codex 専用に置く
+  local repo_dir="$CACHE_ROOT/pstack"
+  local dest="$HOME/.codex/skills"
+  local record="$dest/.pstack-skills"
+  local skill_dir name
+
+  if [[ -d "$repo_dir/.git" ]]; then
+    git -C "$repo_dir" pull -q --ff-only || { warn "failed to update $repo_dir, skipping pstack for codex"; return 0; }
+  else
+    git clone -q --depth 1 https://github.com/backnotprop/pstack "$repo_dir" || { warn "failed to clone pstack, skipping pstack for codex"; return 0; }
+  fi
+
+  mkdir -p "$dest"
+  # upstream で消えた skill を残さないよう、前回入れた分を消してから入れ直す
+  if [[ -f "$record" ]]; then
+    while read -r name; do
+      [[ -n "$name" ]] && rm -rf "${dest:?}/$name"
+    done < "$record"
+  fi
+  : > "$record"
+  for skill_dir in "$repo_dir"/skills/*/; do
+    name="$(basename "$skill_dir")"
+    cp -R "$skill_dir" "$dest/$name"
+    echo "$name" >> "$record"
+  done
+  echo "==> Installed $(wc -l < "$record") pstack skills for codex into $dest"
+}
+
+remove_retired_skills() {
+  # gh skill はコピーで入れるため、manifest から消しても各マシンに残る。同じ名前の skill を後から別の入手元で入れ直したら、ここから外す
+  local -a retired=(autopilot review-space spec-planner)
+  local agent skill dir
+  for agent in claude-code codex; do
+    for skill in "${retired[@]}"; do
+      dir="$(skill_dir_for_agent "$agent")/$skill"
+      if [[ -e "$dir" || -L "$dir" ]]; then
+        echo "==> Removing retired skill: $dir"
+        rm -rf "$dir"
+      fi
+    done
+  done
 }
 
 main() {
@@ -146,6 +192,9 @@ main() {
       install_external_skill "$repo" "$skill_name"
     done < "$EXTERNAL_MANIFEST"
   fi
+
+  install_pstack_for_codex
+  remove_retired_skills
 }
 
 main "$@"

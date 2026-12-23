@@ -2,5 +2,7 @@
 # gh skill は skills/<name>/SKILL.md レイアウトしか認識しないため、
 # repo 直下 SKILL.md 型の skill (herdr 等) は skills.sh で入れる。
 # -g (global) で ~/.agents/skills/ に実体、各 agent へ symlink される。
+# pstack はここで入れない。~/.agents/skills/ は Antigravity も読み、plugin 版と二重になるため
+# (Claude Code と Antigravity は bootstrap.sh の plugin、Codex は install-agent-skills.sh が ~/.codex/skills/ に入れる)。
 # repo	skill
 ogulcancelik/herdr	herdr

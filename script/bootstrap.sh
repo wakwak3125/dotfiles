@@ -242,7 +242,7 @@ merge_claude_settings() {
     echo "$claude_settings was created"
   fi
   claude_settings_tmp="$(mktemp)"
-  # WorktreeCreate フック、ccstatusline (mise shim 経由) のステータスライン、dotfiles の plugin をマージ。
+  # WorktreeCreate フック、ccstatusline (mise shim 経由) のステータスライン、dotfiles と pstack の plugin をマージ。
   # textlint と guard の hook は plugin (agents/plugins/) に置いた。ここでは settings.json に登録するだけで、
   # plugin の導入と更新は install_claude_plugins が claude plugin で行う。
   # 以前 settings.json に直接書いていた claude-hook.mjs の hook は、plugin と二重に動かないよう取り除く。
@@ -255,13 +255,15 @@ merge_claude_settings() {
       | .hooks.SessionStart = ((.hooks.SessionStart // []) + [{"hooks":[{"type":"command","command":$ps}]}])
       | .hooks.SessionEnd = ((.hooks.SessionEnd // []) + [{"hooks":[{"type":"command","command":$ps}]}])
       | .extraKnownMarketplaces.dotfiles = {"source": {"source": "directory", "path": $root}}
+      | .extraKnownMarketplaces["cursor-plugins"] = {"source": {"source": "github", "repo": "cursor/plugins"}}
       | .enabledPlugins["textlint@dotfiles"] = true
       | .enabledPlugins["guard@dotfiles"] = true
-      | .enabledPlugins["deep-loop@dotfiles"] = true
+      | .enabledPlugins["pstack@cursor-plugins"] = true
+      | del(.enabledPlugins["deep-loop@dotfiles"])
       | .statusLine = {"type":"command","command":"$HOME/.local/share/mise/shims/ccstatusline","padding":0}' \
     "$claude_settings" > "$claude_settings_tmp"
   mv "$claude_settings_tmp" "$claude_settings"
-  echo "==> Merged WorktreeCreate hook, dotfiles plugins and ccstatusline statusLine into $claude_settings"
+  echo "==> Merged WorktreeCreate hook, dotfiles and pstack plugins and ccstatusline statusLine into $claude_settings"
 }
 
 merge_agy_settings() {
@@ -309,14 +311,34 @@ install_claude_plugins() {
     echo "==> WARN: claude not found, skipping Claude plugin install" >&2
     return 0
   fi
+  # deep-loop は pstack に役割を譲って marketplace から外した。marketplace を更新した後では名前を解決できないため先に外す
+  claude plugin uninstall deep-loop@dotfiles &>/dev/null || true
   claude plugin marketplace add "$ROOT"
   claude plugin marketplace update dotfiles
   local plugin
-  for plugin in textlint guard deep-loop; do
+  for plugin in textlint guard; do
     claude plugin install "$plugin@dotfiles"
     claude plugin update "$plugin@dotfiles"
   done
+
+  # pstack は mirror (backnotprop/pstack) ではなく upstream の marketplace から入れる。
+  # Claude Code 向けに生成した harness tree は upstream にしかないため
+  claude plugin marketplace add cursor/plugins
+  claude plugin marketplace update cursor-plugins
+  claude plugin install pstack@cursor-plugins
+  claude plugin update pstack@cursor-plugins
 }
+
+install_agy_plugins() {
+  # skill で入れると pstack の docs/ (Antigravity 向けの読み替え表) が付かず、組み込みの /swarm ともぶつかるため plugin で入れる。
+  # install は導入済みでも置き換えて成功で返るので、更新もこれで済む
+  if ! command -v agy &>/dev/null; then
+    echo "==> WARN: agy not found, skipping Antigravity plugin install" >&2
+    return 0
+  fi
+  agy plugin install https://github.com/backnotprop/pstack
+}
+
 
 install_mise() {
   if ! command -v mise &>/dev/null && [[ ! -x "$HOME/.local/bin/mise" ]]; then
@@ -462,6 +484,9 @@ run_step "hunk skill link" link_hunk_skill
 
 # dotfiles の Claude Code plugin の導入 (依存の npm ci に mise の node を使うので mise の後に実行する)
 run_step "Claude plugin install" install_claude_plugins
+
+# pstack の Antigravity plugin の導入 (agy は mise で入るので mise の後に実行する)
+run_step "Antigravity plugin install" install_agy_plugins
 
 # 旧 wt (自前 Go 製) は git-wt へ移行済み。残存バイナリがあれば削除する
 run_step "Legacy wt cleanup" cleanup_legacy_wt
