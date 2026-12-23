@@ -1,3 +1,14 @@
 approval_policy = "on-request"
 approvals_reviewer = "auto_review"
 sandbox_mode = "workspace-write"
+
+[tui]
+status_line = [
+  "model-with-reasoning",
+  "context-used",
+  "project-name",
+  "git-branch",
+  "branch-changes",
+  "five-hour-limit",
+  "weekly-limit",
+]
