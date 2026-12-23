@@ -25,6 +25,13 @@ if [[ -n "$_mise_bin" ]]; then
 fi
 unset _mise_bin
 
+# herdr auto-attach (loaded from functions directory)
+# To disable, add AUTO_HERDR=false to ~/.zsh/.zshrc_local
+# exec した時点でこのシェルの初期化は捨てられるため、末尾には置かない。
+# .zshrc_local (AUTO_HERDR) と mise (herdr の PATH) に依存するので、これより前にも置けない
+autoload -Uz herdr-auto-attach
+herdr-auto-attach
+
 # 以下は mise 管理のツール (git-wt 等) を参照するため mise activate の後に置く
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 # git-wt: git worktree ヘルパー。git() ラッパー関数と補完を有効化 (未インストール時はスキップ)
@@ -293,11 +300,6 @@ function fzf-worktree-widget() {
 }
 zle -N fzf-worktree-widget
 bindkey '^w' fzf-worktree-widget
-
-# herdr auto-attach (loaded from functions directory)
-# To disable, add AUTO_HERDR=false to ~/.zsh/.zshrc_local
-autoload -Uz herdr-auto-attach
-herdr-auto-attach
 
 fancy-ctrl-z () {
   if [[ $#BUFFER -eq 0 ]]; then
