@@ -178,7 +178,7 @@ function checkBranchNames(command, cwd) {
   if (bad.length === 0) return [];
   return [
     `guard: ブランチ名が規約に合いません: ${bad.join(", ")}`,
-    "個人リポジトリのブランチは wakwak3125/ を prefix とし、ケバブケースで命名します (例: wakwak3125/awsome-feature)。",
+    "個人リポジトリのブランチは wakwak3125/ を prefix とし、ケバブケースで命名します (例: wakwak3125/awesome-feature)。",
   ];
 }
 
