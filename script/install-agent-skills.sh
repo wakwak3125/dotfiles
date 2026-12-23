@@ -163,6 +163,10 @@ remove_retired_skills() {
 }
 
 main() {
+  # どちらも gh を使わないので、gh skill が無いマシンでも先に済ませる
+  install_pstack_for_codex
+  remove_retired_skills
+
   require_gh_skill || return 0
 
   local stage_root skill_path agents agent repo skill_name
@@ -192,9 +196,6 @@ main() {
       install_external_skill "$repo" "$skill_name"
     done < "$EXTERNAL_MANIFEST"
   fi
-
-  install_pstack_for_codex
-  remove_retired_skills
 }
 
 main "$@"
