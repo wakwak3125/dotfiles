@@ -59,7 +59,7 @@ dotfiles/
 ├── zsh/
 │   ├── .zshrc        # メインシェル設定
 │   ├── .zshrc_local  # マシン固有設定 (gitignore対象; Homebrew PATH, gcloud等)
-│   └── functions/    # カスタム関数 (herdr-auto-attach, yolo, _gh)
+│   └── functions/    # カスタム関数 (herdr-auto-attach, yolo, cmd-usage, cmd-usage-record, _gh)
 ├── zshenv            # 環境変数
 ├── ideavimrc         # IntelliJ IdeaVim 設定
 ├── keymap/           # キーマップ設定
@@ -114,6 +114,7 @@ dotfiles/
 ### zsh
 
 - FZF ウィジェット: `Ctrl+R`(履歴), `Ctrl+]`(ghq → herdr workspace), `Ctrl+W`(worktree → herdr tab)
+- `cmd-usage`: コマンドの使用回数を集計する (`-n` 件数、`-d` 直近の日数)。preexec フック `cmd-usage-record` が 1 行につき先頭のコマンド名と日時 (UNIX 秒) だけを `~/.local/state/cmd-usage/log.tsv` (`XDG_STATE_HOME` があればその下) に追記する。引数・環境変数の値・ディレクトリ名、実在しないコマンド名、空白で始めた行は記録しない。止めるには `CMD_USAGE=false` を `~/.zsh/.zshrc_local` に書く。記録を消すには `log.tsv` を削除する
 - `git wt` コマンド: git worktree ヘルパー ([k1LoW/git-wt](https://github.com/k1LoW/git-wt)、mise で導入)。worktree 配置・multiplexer 連携・cd は git config (`wt.basedir`/`wt.hook`/`wt.deletehook`/`wt.nocd`) で制御。連携の実体は `script/git-wt-herdr-hook.sh` (herdr 外では `git-wt-tmux-hook.sh` へ委譲)。エージェント (Claude Code / Codex) が `git wt` した場合は tab/workspace を作らない (`GIT_WT_MUX_HOOK=1` で強制可)。マージ済み/gone ブランチの掃除は `git wtclean` (= `gh poi` + `git worktree prune`)。全リポジトリ横断は `git wtclean-all` (`script/git-wtclean-all`; worktree を持つ repo だけ対象、`-n` で dry-run)
 
 ### hunk (diff viewer。git の既定 pager)

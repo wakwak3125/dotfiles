@@ -1,0 +1,40 @@
+# 実行したコマンドの名前と日時だけを CMD_USAGE_FILE に追記する preexec フック
+# 引数・環境変数の値・作業ディレクトリは秘密情報を含みうるため記録しない
+
+emulate -L zsh -o extended_glob
+
+[[ "$CMD_USAGE" != false && -n "$CMD_USAGE_FILE" ]] || return 0
+# 先頭の空白は hist_ignore_space で履歴に残さない合図なので、ここでも従う
+[[ -n "$1" && "$1" != [[:space:]]* ]] || return 0
+
+local -a words=("${(Z+c+)1}")
+local -i i=1
+while (( i <= $#words )); do
+  case "$words[i]" in
+    noglob|nocorrect|time) ;;
+    [A-Za-z_][A-Za-z0-9_]#(\[*\]|)(+|)=\()
+      while (( i <= $#words )) && [[ "$words[i]" != \) ]]; do (( i++ )); done
+      ;;
+    [A-Za-z_][A-Za-z0-9_]#(\[*\]|)(+|)=*) ;;
+    *) break ;;
+  esac
+  (( i++ ))
+done
+(( i <= $#words )) || return 0
+
+local name="${(Q)words[i]}"
+# 誤って貼り付けたトークンなどを残さないよう、実在するコマンドの名前だけを通す。
+# whence だけで判定しないのは、suffix alias がファイル名にも一致するため
+if [[ "$name" == */* ]]; then
+  [[ "$name" == \~/* ]] && name="$HOME/${name#\~/}"
+  [[ -f "$name" && -x "$name" ]] || return 0
+  # ディレクトリ名には案件名などが入りうるため落とす
+  name="${name:t}"
+elif ! (( $+aliases[$name] || $+functions[$name] || $+builtins[$name] )); then
+  whence -p -- "$name" >/dev/null || return 0
+fi
+[[ "$name" != *[[:cntrl:]]* ]] || return 0
+
+# 書き込めなくても端末には何も出さない。コマンドの実行を邪魔しないため
+{ print -r -- "$EPOCHSECONDS"$'\t'"$name" >>| "$CMD_USAGE_FILE" } 2>/dev/null
+return 0
