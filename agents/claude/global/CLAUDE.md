@@ -38,7 +38,7 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 - **OS**: macOS / Ubuntu (ネイティブ・WSL2)
 - **エディタ**: Neovim (lazy.nvim, 2スペースインデント)
 - **シェル**: zsh + sheldon (プラグイン管理)
-- **マルチプレクサ**: herdr (prefix: Ctrl+T; tmux から移行中)
+- **マルチプレクサ**: herdr (prefix: Ctrl+T)
 - **ランタイム管理**: mise (Go, Java 21, Node.js, Rust)
 - **プロンプト**: Starship
 

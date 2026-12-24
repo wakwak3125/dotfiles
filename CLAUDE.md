@@ -26,7 +26,7 @@ dotfiles/
 ├── config/           # XDG_CONFIG_HOME 配下の設定
 │   ├── git/ignore    # グローバル gitignore
 │   ├── ccstatusline/settings.json # Claude Code ステータスライン (mise: npm:ccstatusline 経由)
-│   ├── herdr/config.toml    # herdr 設定 (prefix: Ctrl+T; tmux からの移行先)
+│   ├── herdr/config.toml    # herdr 設定 (prefix: Ctrl+T)
 │   ├── hunk/config.toml     # hunk 設定 (git の既定 pager。テーマは herdr と揃えて kanagawa)
 │   ├── karabiner/    # Karabiner-Elements 設定 (macOS)
 │   ├── mise/config.toml    # ランタイム管理 (Go, Java, Node, Rust, CLI tools)
@@ -34,7 +34,6 @@ dotfiles/
 │   ├── starship.toml        # プロンプトテーマ
 │   ├── ghostty/config       # Ghostty 設定 (macOS / Ubuntu デスクトップ)
 │   ├── terminator/   # Terminator 設定 (Ubuntu デスクトップ)
-│   ├── tmux/tmux.conf       # tmux 設定 (併存期間中のみ。herdr へ移行中)
 │   └── zed/settings.json    # Zed エディタ設定 (macOS / Ubuntu デスクトップ)
 ├── docs/             # 設計・移行メモ (herdr-migration.md 等)
 ├── local/            # ローカル専用の設計メモ・作業ログ置き場 (gitignore 対象。IP 等の非公開情報はここに書く)
@@ -45,7 +44,6 @@ dotfiles/
 ├── server/           # 自宅サーバー用 (server-profile: eco/stream/performance 切替 CLI + systemd unit、gui: GUI の起動・停止 CLI、security-check: カーネル更新と外から届くポートの確認 CLI。install.sh で /usr/local/sbin 等へコピー)
 ├── script/           # インストール・ユーティリティスクリプト
 │   ├── bootstrap.sh  # 初期セットアップ (symlink 作成、gh skill install 含む)
-│   ├── claude-status # Claude Code ダッシュボード
 │   ├── install-agent-skills.sh # `gh skill` による個人 skills インストール
 │   ├── link-claude-agents.sh # dotfiles と agent-private の subagent 定義を ~/.claude/agents に張る
 │   ├── install-neovim.sh    # Neovim インストーラ
@@ -54,7 +52,6 @@ dotfiles/
 │   ├── wsl.sh               # linux.sh への互換ラッパー
 │   ├── install-tools-macos.sh # macos.sh への互換ラッパー
 │   ├── git-wt-herdr-hook.sh # git-wt の herdr 連携 hook (作成/削除時に herdr tab 操作)
-│   ├── git-wt-tmux-hook.sh  # git-wt の tmux 連携 hook (herdr 外のとき herdr hook から委譲される)
 │   └── git-wtclean-all      # 全 ghq リポジトリ横断で git wtclean を実行 (git wtclean-all)
 ├── zsh/
 │   ├── .zshrc        # メインシェル設定
@@ -82,7 +79,7 @@ dotfiles/
 
 ### WSL2
 
-- Windows 側の WezTerm 設定は dotfiles 管理外。WSL 内の zsh/tmux/nvim/mise 等だけを管理する。
+- Windows 側の WezTerm 設定は dotfiles 管理外。WSL 内の zsh/herdr/nvim/mise 等だけを管理する。
 - repo は `/mnt/c` 配下ではなく WSL filesystem 配下に置く。
 - clipboard は `win32yank.exe` があれば Neovim が優先利用し、なければ `clip.exe`/PowerShell に fallback する。
 
@@ -103,18 +100,17 @@ dotfiles/
 
 ## 主要ツールと設定のポイント
 
-### herdr (マルチプレクサ。tmux から移行中: docs/herdr-migration.md)
+### herdr (マルチプレクサ。tmux からの移行の経緯: docs/herdr-migration.md)
 
-- prefix: `Ctrl+T`（tmux 時代を踏襲）
+- prefix: `Ctrl+T`
 - 案A「1段スライド」: workspace = repo / tab = branch・worktree / pane = 作業
-- pane 移動: Shift+矢印 / tab 移動: Alt+←→ / workspace 移動: Alt+↑↓
+- pane 移動: prefix+h/j/k/l (herdr の既定) / tab 移動: Alt+←→ / workspace 移動: Alt+↑↓
 - herdr 内検出は `$HERDR_ENV`、pane 識別は `$HERDR_PANE_ID`（widget/hook が利用）
-- tmux は併存期間中のみ残る
 
 ### zsh
 
 - FZF ウィジェット: `Ctrl+R`(履歴), `Ctrl+]`(ghq → herdr workspace), `Ctrl+W`(worktree → herdr tab)
-- `git wt` コマンド: git worktree ヘルパー ([k1LoW/git-wt](https://github.com/k1LoW/git-wt)、mise で導入)。worktree 配置・multiplexer 連携・cd は git config (`wt.basedir`/`wt.hook`/`wt.deletehook`/`wt.nocd`) で制御。連携の実体は `script/git-wt-herdr-hook.sh` (herdr 外では `git-wt-tmux-hook.sh` へ委譲)。エージェント (Claude Code / Codex) が `git wt` した場合は tab/workspace を作らない (`GIT_WT_MUX_HOOK=1` で強制可)。マージ済み/gone ブランチの掃除は `git wtclean` (= `gh poi` + `git worktree prune`)。全リポジトリ横断は `git wtclean-all` (`script/git-wtclean-all`; worktree を持つ repo だけ対象、`-n` で dry-run)
+- `git wt` コマンド: git worktree ヘルパー ([k1LoW/git-wt](https://github.com/k1LoW/git-wt)、mise で導入)。worktree 配置・multiplexer 連携・cd は git config (`wt.basedir`/`wt.hook`/`wt.deletehook`/`wt.nocd`) で制御。連携の実体は `script/git-wt-herdr-hook.sh` (herdr 外では何もしない)。エージェント (Claude Code / Codex) が `git wt` した場合は tab/workspace を作らない (`GIT_WT_MUX_HOOK=1` で強制可)。マージ済み/gone ブランチの掃除は `git wtclean` (= `gh poi` + `git worktree prune`)。全リポジトリ横断は `git wtclean-all` (`script/git-wtclean-all`; worktree を持つ repo だけ対象、`-n` で dry-run)
 
 ### hunk (diff viewer。git の既定 pager)
 

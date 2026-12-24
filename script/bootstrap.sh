@@ -128,7 +128,6 @@ link_common_config() {
   link_file "$ROOT/zshenv" "$HOME/.zshenv"
   link_dir "$ROOT/nvim" "$HOME/.config/nvim"
 
-  link_file "$ROOT/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
   link_file "$ROOT/config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
   link_file "$ROOT/config/sheldon/plugins.toml" "$HOME/.config/sheldon/plugins.toml"
   link_file "$ROOT/config/mise/config.toml" "$HOME/.config/mise/config.toml"
@@ -148,14 +147,20 @@ link_linux_clipboard_tools() {
 
 link_local_scripts() {
   ensure_dir "$HOME/.local/bin"
-  link_file "$ROOT/script/claude-status" "$HOME/.local/bin/claude-status"
-  link_file "$ROOT/script/git-wt-tmux-hook.sh" "$HOME/.local/bin/git-wt-tmux-hook.sh"
   link_file "$ROOT/script/git-wt-herdr-hook.sh" "$HOME/.local/bin/git-wt-herdr-hook.sh"
   link_file "$ROOT/script/git-wtclean-all" "$HOME/.local/bin/git-wtclean-all"
 }
 
-cleanup_removed_tmux_switchers() {
-  rm -f "$HOME/.local/bin/tmux-switcher" \
+cleanup_removed_tmux_files() {
+  local tmux_conf="$HOME/.config/tmux/tmux.conf"
+
+  # dotfiles の外で作った実ファイルは消さない
+  if [[ -L "$tmux_conf" ]]; then
+    rm -f "$tmux_conf"
+  fi
+  rm -f "$HOME/.local/bin/claude-status" \
+        "$HOME/.local/bin/git-wt-tmux-hook.sh" \
+        "$HOME/.local/bin/tmux-switcher" \
         "$HOME/.local/bin/tmux-git-switch" \
         "$HOME/.local/bin/tmux-repo-switch" \
         "$HOME/.local/bin/tmux-worktree-switch" \
@@ -246,9 +251,10 @@ merge_claude_settings() {
   # textlint と guard の hook は plugin (agents/plugins/) に置いた。ここでは settings.json に登録するだけで、
   # plugin の導入と更新は install_claude_plugins が claude plugin で行う。
   # 以前 settings.json に直接書いていた claude-hook.mjs の hook は、plugin と二重に動かないよう取り除く。
+  # 削除した claude-status を呼ぶ hook も、残すとツール実行のたびに失敗するため取り除く。
   # project-settings.sh の hook も一度取り除いてから足し直し、再実行で重複させない
   jq --arg root "$ROOT" --arg ps '$HOME/.claude/hooks/project-settings.sh' '
-      def ours: (.command // "") | (contains("claude-hook.mjs") or contains("project-settings.sh"));
+      def ours: (.command // "") | (contains("claude-hook.mjs") or contains("project-settings.sh") or contains("claude-status"));
       def without_ours: map(.hooks |= ((. // []) | map(select(ours | not)))) | map(select(.hooks | length > 0));
       .hooks = ((.hooks // {}) | map_values(if type == "array" then without_ours else . end))
       | .hooks.WorktreeCreate = [{"hooks":[{"type":"command","command":"$HOME/.claude/hooks/worktree-create.sh"}]}]
@@ -429,7 +435,6 @@ configure_git() {
   local hook="$HOME/.local/bin/git-wt-herdr-hook.sh"
 
   # git-wt の worktree 作成/削除に herdr 連携 hook を登録する
-  # (herdr hook は herdr 外だと tmux hook へ委譲するので併存期間も両対応)
   git config --file "$HOME/.gitconfig_local" wt.hook "$hook add"
   git config --file "$HOME/.gitconfig_local" wt.deletehook "$hook delete"
 }
@@ -447,8 +452,8 @@ run_step "Linux clipboard tools" link_linux_clipboard_tools
 # スクリプトをパスに追加
 run_step "Local script symlinks" link_local_scripts
 
-# 廃止した tmux switcher 系の残存 symlink を掃除 (herdr 移行で全廃)
-run_step "Removed tmux switcher cleanup" cleanup_removed_tmux_switchers
+# 廃止した tmux 関連の残存 symlink を掃除
+run_step "Removed tmux files cleanup" cleanup_removed_tmux_files
 
 # ================================================
 # Claude Code 個人設定
