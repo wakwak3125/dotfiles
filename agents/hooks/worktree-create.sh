@@ -18,7 +18,12 @@ GIT_ROOT=$(git -C "$CWD" rev-parse --show-toplevel)
 REPO_PARENT=$(dirname "$GIT_ROOT")
 REPO_NAME=$(basename "$GIT_ROOT")
 DIR="$REPO_PARENT/worktree/$REPO_NAME/$NAME"
-BRANCH="worktree-$NAME"
+# チケット ID で始まる名前には prefix を付けない。org の命名規約がチケット ID 起点で、共通指示の prefix より優先されるため
+if [[ "$NAME" =~ ^[A-Z]+-[0-9]+ ]]; then
+  BRANCH="$NAME"
+else
+  BRANCH="wakwak3125/$NAME"
+fi
 
 BASE=$(git -C "$GIT_ROOT" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
 if [[ -z "$BASE" ]]; then
