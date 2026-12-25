@@ -392,6 +392,41 @@ cleanup_legacy_wt() {
   rm -f "$HOME/.local/bin/wt"
 }
 
+cleanup_unmanaged_herdr() {
+  # mise 版が無いマシンで消すと herdr が使えなくなるので、あるときだけ消す
+  local mise_herdr="$HOME/.local/share/mise/installs/github-ogulcancelik-herdr/latest/herdr"
+
+  [[ -e "$HOME/.local/bin/herdr" || -L "$HOME/.local/bin/herdr" ]] || return 0
+  if [[ ! -x "$mise_herdr" ]]; then
+    echo "==> WARN: mise-managed herdr not found, keeping ~/.local/bin/herdr" >&2
+    return 0
+  fi
+  rm -fv "$HOME/.local/bin/herdr"
+}
+
+link_moshi_hook_dropin() {
+  # unit 本体は moshi-hook が生成するので、上書きされないよう drop-in で足す
+  local src="$ROOT/config/systemd/user/moshi-hook.service.d/herdr.conf"
+  local dest="$HOME/.config/systemd/user/moshi-hook.service.d/herdr.conf"
+  local changed=1
+
+  [[ "$OS" == "Linux" ]] || return 0
+  if cmp -s "$src" "$dest"; then
+    changed=0
+  fi
+  link_file "$src" "$dest"
+
+  # 再起動するとスマホとの接続が切れるので、中身が変わったときだけにする
+  [[ "$changed" -eq 1 ]] || return 0
+  # user の systemd に届かない環境でも bootstrap を止めない
+  if ! systemctl --user daemon-reload 2>/dev/null; then
+    echo "==> WARN: systemctl --user is unavailable, restart moshi-hook manually" >&2
+    return 0
+  fi
+  systemctl --user try-restart moshi-hook.service ||
+    echo "==> WARN: failed to restart moshi-hook" >&2
+}
+
 link_hunk_skill() {
   # hunk 同梱の review skill を Claude Code の個人 skill として登録する。
   # `hunk skill path` は実バージョン付きパスを返すため、mise の latest symlink 配下を
@@ -465,6 +500,11 @@ run_step "Neovim install" bash "$ROOT/script/install-neovim.sh"
 run_step "mise install bootstrap" install_mise
 run_step "mise tool install" run_mise_install
 export_tool_paths
+
+# mise で herdr が入った後に実行する
+run_step "Unmanaged herdr cleanup" cleanup_unmanaged_herdr
+run_step "moshi-hook drop-in" link_moshi_hook_dropin
+
 run_step "Codex config merge" mise exec -- uv run --no-project --with tomlkit python "$ROOT/script/merge-codex-config.py"
 
 # ghq root (~/src) の作成と設定確認 (mise で ghq が入った後に実行する)
