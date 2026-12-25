@@ -94,6 +94,18 @@ setopt hist_ignore_space
 setopt hist_reduce_blanks
 setopt share_history
 
+# コマンドの使用回数の記録 (集計は cmd-usage)。履歴は重複を消すので回数が残らないため別に持つ
+# 記録するのはコマンド名と日時だけ。止めるには CMD_USAGE=false を ~/.zsh/.zshrc_local に書く
+# (開いているシェルだけなら CMD_USAGE=false を実行する)
+# 置き場所を ZDOTDIR にしないのは、リポジトリへの symlink で git の管理下に入るため
+CMD_USAGE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/cmd-usage/log.tsv"
+autoload -Uz cmd-usage
+if [[ "$CMD_USAGE" != false ]] && zmodload zsh/datetime zsh/parameter; then
+  [[ -d "${CMD_USAGE_FILE:h}" ]] || mkdir -p -m 700 "${CMD_USAGE_FILE:h}"
+  autoload -Uz cmd-usage-record
+  add-zsh-hook preexec cmd-usage-record
+fi
+
 ## Directory
 setopt auto_pushd
 setopt pushd_ignore_dups
