@@ -1,5 +1,4 @@
-# herdr 設定 (config/tmux/tmux.conf からの案A「1段スライド」翻訳)
-# 対応: session=repo → workspace=repo / window=branch → tab=branch / pane は不変
+# herdr 設定 (workspace = repo / tab = branch / pane = 作業。経緯は docs/herdr-migration.md)
 # ステータスバーの自由カスタマイズ (Powerline/branch名/battery 等) は喪失する割り切り (G2)
 
 # 初回起動の通知オンボーディングをスキップ

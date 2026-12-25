@@ -2,9 +2,9 @@
 
 マルチプレクサを tmux から [herdr.dev](https://herdr.dev/)（agent-aware な永続セッション TUI）へ移行するための設計・進捗メモ。
 
-- **最終更新**: 2026-06-11
-- **ステータス**: 設定移行 完了（tmux は併存期間中のみ残る）/ 実機での初回アタッチ確認が残り
-- **進め方**: 段階的。G1 検証 ✅ → config 翻訳 ✅ → widget/hook 移行 ✅ → 実機確認 → tmux 完全廃止
+- **最終更新**: 2026-12-24
+- **ステータス**: 完了（2026-12-24 に tmux の設定を削除）。以下の本文は移行当時の記録
+- **進め方**: 段階的。G1 検証 ✅ → config 翻訳 ✅ → widget/hook 移行 ✅ → 実機確認 → tmux 完全廃止 ✅
 
 ---
 
@@ -93,7 +93,7 @@ workspace の特定は label = repo basename（`.`→`_` 置換。tmux 時代の
 
 1. **実機での初回アタッチ確認**: `herdr` でアタッチし、キーバインド（特に direct binding の Shift+矢印 / Alt+矢印は端末依存）と theme を確認する。herdr は不正なキー構文を**警告なしで無視する**ため、効かないバインドがあれば構文を見直す
 2. **`herdr integration install claude`**: Claude Code の agent 状態を sidebar に出す組み込み統合。`~/.claude/settings.json` に手を入れる可能性があるため bootstrap には入れず手動で実行する
-3. **tmux 完全廃止**（herdr 安定運用後）: tmux.conf / git-wt-tmux-hook.sh / `.zshrc` の tmux 分岐 / tmux-kill-all / mise の tmux を削除
+3. **tmux 完全廃止**: 2026-12-24 に実施。tmux.conf / git-wt-tmux-hook.sh / claude-status / `.zshrc` と herdr-auto-attach の tmux 分岐 / tmux-kill-all / tpm と tmux パッケージの導入を削除した
 
 ## 未解決の前提・割り切り
 

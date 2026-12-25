@@ -25,22 +25,16 @@ if [[ "$mode" == "add" && "${GIT_WT_MUX_HOOK:-}" != "1" ]]; then
   fi
 fi
 
-# herdr 外では旧 tmux hook に委譲する (移行完了までの併存)
-if [[ -z "${HERDR_ENV:-}" ]]; then
-  tmux_hook="$HOME/.local/bin/git-wt-tmux-hook.sh"
-  [[ -x "$tmux_hook" ]] && exec "$tmux_hook" "$mode"
-  exit 0
-fi
-
+[[ -z "${HERDR_ENV:-}" ]] && exit 0
 command -v herdr >/dev/null 2>&1 || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
-# workspace 名 = メイン worktree のディレクトリ名 ('.' -> '_')。tmux 時代の session 名規約を踏襲
+# workspace 名 = メイン worktree のディレクトリ名 ('.' -> '_')。zsh の widget と同じ規則
 repo_root="$(git worktree list 2>/dev/null | head -1 | awk '{print $1}')"
 [[ -z "$repo_root" ]] && exit 0
 workspace="$(basename "$repo_root" | tr '.' '_')"
 
-# tab 名 = ブランチ名の basename。tmux 時代の window 名規約を踏襲
+# tab 名 = ブランチ名の basename。zsh の precmd と同じ規則
 branch="$(git branch --show-current 2>/dev/null)"
 tab="${branch##*/}"
 [[ -z "$tab" ]] && tab="$(basename "$PWD")"

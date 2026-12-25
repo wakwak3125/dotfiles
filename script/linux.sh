@@ -38,9 +38,16 @@ link_file() {
   ln -sfv "$src" "$dest"
 }
 
+# パスワードの要否ではなく sudo グループで見る。sudo -n だとパスワードを聞かれるだけのマシンまで対象外になるため
+can_sudo() {
+  [[ "$(id -u)" -eq 0 ]] || id -nG | grep -qwE 'sudo|admin'
+}
+
 echo "==> Linux setup"
 
-if command -v apt-get &>/dev/null; then
+if command -v apt-get &>/dev/null && ! can_sudo; then
+  echo "==> $(id -un) cannot use sudo, skipping system package install"
+elif command -v apt-get &>/dev/null; then
   # node/npm・gh 等は apt では入れない (mise 管理: config/mise/config.toml)。
   base_packages=(
     build-essential
@@ -55,7 +62,6 @@ if command -v apt-get &>/dev/null; then
     pkg-config
     ripgrep
     rsync
-    tmux
     unzip
     xdg-utils
     zsh
