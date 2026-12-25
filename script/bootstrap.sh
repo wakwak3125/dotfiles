@@ -488,6 +488,11 @@ run_step "Claude plugin install" install_claude_plugins
 # pstack の Antigravity plugin の導入 (agy は mise で入るので mise の後に実行する)
 run_step "Antigravity plugin install" install_agy_plugins
 
+# herdr は mise で入るので mise の後に実行する。サーバー自身は接続元にならないので macOS だけ
+if [[ "$OS" == "Darwin" ]]; then
+  run_step "herdr machines" bash "$ROOT/script/setup-herdr-machines.sh"
+fi
+
 # 旧 wt (自前 Go 製) は git-wt へ移行済み。残存バイナリがあれば削除する
 run_step "Legacy wt cleanup" cleanup_legacy_wt
 

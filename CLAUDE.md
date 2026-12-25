@@ -49,6 +49,7 @@ dotfiles/
 │   ├── install-agent-skills.sh # `gh skill` による個人 skills インストール
 │   ├── link-claude-agents.sh # dotfiles と agent-private の subagent 定義を ~/.claude/agents に張る
 │   ├── install-neovim.sh    # Neovim インストーラ
+│   ├── setup-herdr-machines.sh # herdr の接続先に自宅サーバーの personal / work を登録 (macOS)
 │   ├── macos.sh             # macOS 専用セットアップ (Homebrew, GUI app config 等)
 │   ├── linux.sh             # Ubuntu (ネイティブ/WSL2) 専用セットアップ (apt, sheldon, agy 用 AppArmor プロファイル, zsh へ chsh, デスクトップ時は GUI app config/GNOME 設定)
 │   ├── wsl.sh               # linux.sh への互換ラッパー
