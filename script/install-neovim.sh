@@ -31,6 +31,11 @@ fi
 NVIM_BIN_PATH="/opt/$NVIM_DIR/bin"
 NVIM_PATH="$NVIM_BIN_PATH/nvim"
 
+# /opt と update-alternatives はマシン全体で共有する。sudo を持たないアカウントは、持つ側が入れたものをそのまま使う
+can_sudo() {
+  [ "$(id -u)" -eq 0 ] || [ "$OS" == "Darwin" ] || id -nG | grep -qwE 'sudo|admin'
+}
+
 # 既存インストール済みバージョンと latest tag を比較し、一致すれば curl/展開を skip
 LATEST_TAG=$(curl -sIL https://github.com/neovim/neovim/releases/latest \
   | awk 'BEGIN{IGNORECASE=1} /^location:/ {print $2}' \
@@ -45,6 +50,8 @@ fi
 
 if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" = "$INSTALLED_TAG" ]; then
   echo "Neovim $INSTALLED_TAG is already up to date at $NVIM_PATH"
+elif ! can_sudo; then
+  echo "==> WARN: cannot use sudo, keeping Neovim ${INSTALLED_TAG:-(not installed)}" >&2
 else
   echo "Installing Neovim ($INSTALLED_TAG -> ${LATEST_TAG:-latest})..."
   # 途中で失敗してもダウンロード済みアーカイブを残さない
@@ -75,7 +82,7 @@ if [ "$OS" == "Darwin" ]; then
   if ! grep -qF 'alias vi="nvim"' ~/.zsh/.zshrc_local; then
     echo 'alias vi="nvim"' >> ~/.zsh/.zshrc_local
   fi
-else
+elif can_sudo; then
   # Linux では update-alternatives（同一 priority/path での再登録は冪等）
   sudo update-alternatives --install /usr/bin/vim vim $NVIM_PATH 100
   sudo update-alternatives --install /usr/bin/vi vi $NVIM_PATH 100
