@@ -45,7 +45,6 @@ echo "==> Installing Homebrew packages..."
 # 二重管理になり、llhttp 等のライブラリ不整合でツールが壊れるため。
 # gh も mise 管理 (config/mise/config.toml)。
 brew install \
-  tmux \
   fzf \
   ripgrep \
   direnv \
@@ -57,14 +56,6 @@ brew install \
 echo "==> Installing macism..."
 brew tap laishulu/homebrew 2>/dev/null || true
 brew install macism 2>/dev/null || echo "macism already installed"
-
-# tmux plugin manager
-if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
-  echo "==> Installing tmux plugin manager (tpm)..."
-  git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
-else
-  echo "==> tpm already installed"
-fi
 
 # macOS GUI app configs
 link_file "$ROOT/config/zed/settings.json" "$HOME/.config/zed/settings.json"

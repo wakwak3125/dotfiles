@@ -62,7 +62,6 @@ elif command -v apt-get &>/dev/null; then
     pkg-config
     ripgrep
     rsync
-    tmux
     unzip
     xdg-utils
     zsh
