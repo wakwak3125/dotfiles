@@ -67,6 +67,13 @@ add-zsh-hook precmd _mux_update_window_name
 setopt extended_glob
 setopt correct
 setopt interactive_comments
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+# (マーカーは Docker Desktop の再追記防止のため残す。パスは OS 非依存にしている。
+# Docker Desktop の追記どおり末尾で compinit し直さない。fpath が途中で変わり、.zcompdump が起動のたびに 2 回作り直されるため)
+if [[ -d "$HOME/.docker/completions" ]]; then
+  fpath=($HOME/.docker/completions $fpath)
+fi
+# End of Docker CLI completions
 autoload -Uz compinit
 compinit
 zstyle ':completion:*:default' menu select=2
@@ -330,11 +337,3 @@ compdef yolo=claude
 if command -v henry-preview >/dev/null 2>&1; then
   source <(henry-preview completion zsh)
 fi
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-# (マーカーは Docker Desktop の再追記防止のため残す。パスは OS 非依存にしている)
-if [[ -d "$HOME/.docker/completions" ]]; then
-  fpath=($HOME/.docker/completions $fpath)
-  autoload -Uz compinit
-  compinit
-fi
-# End of Docker CLI completions
