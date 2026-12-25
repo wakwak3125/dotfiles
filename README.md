@@ -13,7 +13,7 @@
 - macOS: `script/macos.sh`
 - Ubuntu / WSL2: `script/linux.sh` (`script/wsl.sh` is a deprecated alias)
 
-Common config symlinks for zsh, Neovim, herdr, sheldon, mise, starship, git, and agent runtime files are managed by `bootstrap.sh`. Codex profiles are rendered with `$HOME` expanded. Personal skills are installed with `gh skill` for Claude Code and Codex when the local GitHub CLI supports it.
+Common config symlinks for zsh, Neovim, herdr, sheldon, mise, starship, git, and agent runtime files are managed by `bootstrap.sh`. Shared Codex settings are merged into `~/.codex/config.toml`, preserving machine-local keys. Personal skills are installed with `gh skill` for Claude Code and Codex when the local GitHub CLI supports it.
 
 Bootstrap installs Antigravity CLI (`agy`) via mise, merges `agents/agy/global/settings.json` (`agentMode: "auto"`) into `~/.gemini/antigravity-cli/settings.json` while preserving machine-local keys, shares Codex’s global instructions through `~/.gemini/AGENTS.md`, and reads `~/.agents/skills/` directly. Run `agy login` with your Google account (or `agy login --no-browser` over SSH), then check your quota with `agy usage`.
 

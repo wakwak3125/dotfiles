@@ -1,12 +1,13 @@
 # CLAUDE.md (User-Level)
 
 このファイルは全プロジェクト共通の個人用エージェント指示です。
-CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。エージェント固有の指示が必要なときだけ分岐させる。
+実体は [wakwak3125/dotfiles](https://github.com/wakwak3125/dotfiles) にあり、Claude Code は `agents/claude/global/CLAUDE.md`、Codex と Antigravity は `agents/codex/global/AGENTS.md` を読む。
+2 つは同一内容を保ち、エージェント固有の指示が必要なときだけ分岐させる。
 
 ## 基本方針
 
 - 応答は日本語。コード・識別子は英語。コードコメントは日本語。
-- コミットメッセージは日本語、conventional commits スタイルで書く
+- コミットメッセージは日本語、conventional commits スタイルで書く。エージェントが作ったコミットには末尾に `Co-Authored-By` を付ける
 - 回答は簡潔で実用的にする
 - コード変更時は既存のコードスタイル・パターンに従う
 - Linear / Notion / 社内ブログなど日本語の設計ドキュメント・技術文書を書く/推敲するときは、必ず japanese-tech-writing skill を使うこと
@@ -46,7 +47,7 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 
 - 開発の作業 (調査・設計・実装・バグ修正・リファクタリング・レビュー・PR の作成と追跡・長時間の自律作業) には [pstack](https://github.com/backnotprop/pstack) を使う。厳密さが要る作業は poteto-mode から始め、playbook と skill の選択を任せる
   - 起動: Claude Code と Antigravity は `/pstack:poteto-mode`、Codex は `$poteto-mode`。どれを使うか迷ったら poteto-help
-  - pstack の skill は Cursor の名前で書かれている。各 harness のアダプタ (pstack の `docs/harness/`) で読み替え、Cursor 専用の機能 (`deslop`、Bugbot、Automations など) はアダプタの指示どおり飛ばす
+  - pstack の skill は Cursor の名前で書かれている。Claude Code と Antigravity は pstack の `docs/harness/` にあるアダプタで、Codex は poteto-mode の SKILL.md の「Harness」で読み替える。Cursor 専用の機能 (`deslop`、Bugbot、Automations など) はその指示どおり飛ばす
 - 個人の skill・subagent や org の skill と役割が重なるときは pstack を優先する。自前の仕組みは pstack にない部分 (日本語の文章規範、ドメイン知識、org のチケット運用) にだけ使う
 - このファイルの規約との関係:
   - 応答とコミットメッセージの言語、ブランチ名、worktree の置き場所はこのファイルに従う。pstack はこれらを決めない
@@ -55,15 +56,11 @@ CLAUDE.md (Claude Code) と AGENTS.md (Codex) は同一内容を保つこと。�
 
 ## Git ワークフロー
 
-- 作業前に origin のベースブランチで rebase すること
-- ブランチ名は wakwak3125/ を prefix とし、ケバブケースで命名すること (例: wakwak3125/awsome-feature)。org のリポジトリでチケット ID 起点の命名規約がある場合は org 設定に従う
+- ベースブランチへ直接コミットせず、作業用のブランチを切る
+- 作業の前と push の前に origin のベースブランチと比較し、遅れていれば rebase する
+- ブランチ名は wakwak3125/ を prefix とし、ケバブケースで命名すること (例: wakwak3125/awesome-feature)。org のリポジトリでチケット ID 起点の命名規約がある場合は org 設定に従う
 - **worktree ベース開発**: `git wt` ([k1LoW/git-wt](https://github.com/k1LoW/git-wt)) で管理。worktree は `<org>/worktree/<repo>/` に格納 (例: `wakwak3125/worktree/dotfiles/`)。マージ済み/gone ブランチの掃除は `git wtclean`
-- **PR 作成**: `gh pr create` を使用する。
-- push する際、origin のベースブランチと比較し、rebase が必要な場合は必ず rebase の上 push すること
-
-## PR作成
-
-PR の構成は pstack の opening-a-pr playbook に従い、日本語の書き方は pr-writing skill に従う。
+- **PR 作成**: `gh pr create` を使う。構成は pstack の opening-a-pr playbook に従い、日本語の書き方は pr-writing skill に従う
 
 ## Auto memory 運用方針 (Claude Code 固有)
 
@@ -74,10 +71,9 @@ PR の構成は pstack の opening-a-pr playbook に従い、日本語の書き�
 
 ## org 固有設定
 
-組織・会社固有の設定は `~/src/github.com/<org>/CLAUDE.md` および `AGENTS.md` に置く (private リポジトリ [wakwak3125/agent-private](https://github.com/wakwak3125/agent-private) の `org/<org>/` から symlink)。その org 配下のリポジトリ・worktree で作業するときだけ読み込まれる。会社固有の subagent 定義も `org/<org>/agents/` に置き、`~/.claude/agents` へ symlink する。
+組織・会社固有の設定は `~/src/github.com/<org>/CLAUDE.md` および `AGENTS.md` に置く (private リポジトリ [wakwak3125/agent-private](https://github.com/wakwak3125/agent-private) の `org/<org>/` から symlink)。会社固有の subagent 定義も `org/<org>/agents/` に置き、`~/.claude/agents` へ symlink する。
 
-プロジェクトごとの Claude Code 設定は、各リポジトリの git に入れず agent-private の `projects/<org>/<repo>/settings.local.json` に置く。checkout と worktree の `.claude/settings.local.json` へは symlink で配られる。
+- Claude Code は、その org 配下のリポジトリや worktree で作業するときに自動で読み込む
+- Codex と Antigravity はリポジトリより上のディレクトリを読まない。作業ディレクトリが `~/src/github.com/<org>/` の下にあり、そこに `AGENTS.md` があれば、作業を始める前に自分で読んで従う
 
-## 注意事項
-
-- `.claude/settings.local.json` は git ignore 対象 (秘匿情報を含む可能性)
+プロジェクトごとの Claude Code 設定は、各リポジトリの git に入れず agent-private の `projects/<org>/<repo>/settings.local.json` に置く。checkout と worktree の `.claude/settings.local.json` へは symlink で配られる。秘匿情報を含むことがあるので commit しない (グローバル gitignore 済み)。
