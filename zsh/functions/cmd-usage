@@ -1,0 +1,53 @@
+# cmd-usage-record が残した記録からコマンドの使用回数を集計する
+#
+# 使い方:
+#   cmd-usage            # 全期間の上位 30 件
+#   cmd-usage -n 100     # 上位 100 件
+#   cmd-usage -d 30      # 直近 30 日だけ
+#
+# 出力は「回数 最終使用日 コマンド名」。
+# 記録するのは 1 行につき先頭のコマンドだけで、パイプや && の後ろは数えない
+
+emulate -L zsh
+zmodload zsh/datetime
+
+local usage="usage: cmd-usage [-n count] [-d days]"
+local opt OPTARG
+local -i OPTIND=1 count=30 since=0
+while getopts ":n:d:h" opt; do
+  case "$opt" in
+    n|d)
+      if [[ "$OPTARG" != <1-99999> ]]; then
+        print -u2 -r -- "$usage"
+        return 2
+      fi
+      if [[ "$opt" == n ]]; then
+        count=$OPTARG
+      else
+        since=$(( EPOCHSECONDS - OPTARG * 86400 ))
+      fi
+      ;;
+    h) print -r -- "$usage"; return 0 ;;
+    *) print -u2 -r -- "$usage"; return 2 ;;
+  esac
+done
+if (( OPTIND <= $# )); then
+  print -u2 -r -- "$usage"
+  return 2
+fi
+
+if [[ ! -s "$CMD_USAGE_FILE" ]]; then
+  print -u2 -r -- "cmd-usage: no records yet (${CMD_USAGE_FILE:-CMD_USAGE_FILE is not set})"
+  return 1
+fi
+
+local total last name day
+# 日付の整形を awk に任せないのは、macOS の awk に strftime がない版があるため
+awk -F '\t' -v since="$since" '
+  NF == 2 && $1 >= since { total[$2]++; if ($1 > last[$2]) last[$2] = $1 }
+  END { for (name in total) printf "%d\t%d\t%s\n", total[name], last[name], name }
+' "$CMD_USAGE_FILE" | LC_ALL=C sort -t $'\t' -k1,1nr -k2,2nr -k3,3 | head -n "$count" |
+  while IFS=$'\t' read -r total last name; do
+    strftime -s day %Y-%m-%d "$last"
+    printf '%7d  %s  %s\n' "$total" "$day" "$name"
+  done

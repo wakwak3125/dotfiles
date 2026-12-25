@@ -25,6 +25,13 @@ if [[ -n "$_mise_bin" ]]; then
 fi
 unset _mise_bin
 
+# herdr auto-attach (loaded from functions directory)
+# To disable, add AUTO_HERDR=false to ~/.zsh/.zshrc_local
+# exec した時点でこのシェルの初期化は捨てられるため、末尾には置かない。
+# .zshrc_local (AUTO_HERDR) と mise (herdr の PATH) に依存するので、これより前にも置けない
+autoload -Uz herdr-auto-attach
+herdr-auto-attach
+
 # 以下は mise 管理のツール (git-wt 等) を参照するため mise activate の後に置く
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 # git-wt: git worktree ヘルパー。git() ラッパー関数と補完を有効化 (未インストール時はスキップ)
@@ -63,6 +70,13 @@ add-zsh-hook precmd _mux_update_tab_name
 setopt extended_glob
 setopt correct
 setopt interactive_comments
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+# (マーカーは Docker Desktop の再追記防止のため残す。パスは OS 非依存にしている。
+# Docker Desktop の追記どおり末尾で compinit し直さない。fpath が途中で変わり、.zcompdump が起動のたびに 2 回作り直されるため)
+if [[ -d "$HOME/.docker/completions" ]]; then
+  fpath=($HOME/.docker/completions $fpath)
+fi
+# End of Docker CLI completions
 autoload -Uz compinit
 compinit
 zstyle ':completion:*:default' menu select=2
@@ -75,6 +89,18 @@ setopt hist_ignore_all_dups
 setopt hist_ignore_space
 setopt hist_reduce_blanks
 setopt share_history
+
+# コマンドの使用回数の記録 (集計は cmd-usage)。履歴は重複を消すので回数が残らないため別に持つ
+# 記録するのはコマンド名と日時だけ。止めるには CMD_USAGE=false を ~/.zsh/.zshrc_local に書く
+# (開いているシェルだけなら CMD_USAGE=false を実行する)
+# 置き場所を ZDOTDIR にしないのは、リポジトリへの symlink で git の管理下に入るため
+CMD_USAGE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/cmd-usage/log.tsv"
+autoload -Uz cmd-usage
+if [[ "$CMD_USAGE" != false ]] && zmodload zsh/datetime zsh/parameter; then
+  [[ -d "${CMD_USAGE_FILE:h}" ]] || mkdir -p -m 700 "${CMD_USAGE_FILE:h}"
+  autoload -Uz cmd-usage-record
+  add-zsh-hook preexec cmd-usage-record
+fi
 
 ## Directory
 setopt auto_pushd
@@ -223,11 +249,6 @@ function fzf-worktree-widget() {
 zle -N fzf-worktree-widget
 bindkey '^w' fzf-worktree-widget
 
-# herdr auto-attach (loaded from functions directory)
-# To disable, add AUTO_HERDR=false to ~/.zsh/.zshrc_local
-autoload -Uz herdr-auto-attach
-herdr-auto-attach
-
 fancy-ctrl-z () {
   if [[ $#BUFFER -eq 0 ]]; then
     BUFFER="fg"
@@ -259,11 +280,3 @@ compdef yolo=claude
 if command -v henry-preview >/dev/null 2>&1; then
   source <(henry-preview completion zsh)
 fi
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-# (マーカーは Docker Desktop の再追記防止のため残す。パスは OS 非依存にしている)
-if [[ -d "$HOME/.docker/completions" ]]; then
-  fpath=($HOME/.docker/completions $fpath)
-  autoload -Uz compinit
-  compinit
-fi
-# End of Docker CLI completions
