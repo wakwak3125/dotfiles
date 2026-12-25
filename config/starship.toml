@@ -2,8 +2,6 @@
 
 # 表示するものを明示的に指定
 format = """
-${env_var.PERSONAL_ACCOUNT}\
-${env_var.WORK_ACCOUNT}\
 $directory\
 $git_branch\
 $status\
@@ -11,16 +9,6 @@ $git_status\
 $cmd_duration\
 $line_break\
 $character"""
-
-# username モジュールで代用しない。個人用アカウントは Mac と同じユーザー名で、色も分けられないため
-# 変数は用途を分けたマシンの .zshrc_local だけで設定する。未設定なら何も出ない
-[env_var.PERSONAL_ACCOUNT]
-format = "[ $env_value ]($style) "
-style = "bold fg:black bg:green"
-
-[env_var.WORK_ACCOUNT]
-format = "[ $env_value ]($style) "
-style = "bold fg:black bg:yellow"
 
 [directory]
 truncation_length = 4
