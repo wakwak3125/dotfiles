@@ -32,6 +32,7 @@ dotfiles/
 │   ├── mise/config.toml    # ランタイム管理 (Go, Java, Node, Rust, CLI tools)
 │   ├── sheldon/plugins.toml # zsh プラグイン管理
 │   ├── starship.toml        # プロンプトテーマ
+│   ├── systemd/user/        # systemd user unit の drop-in (moshi-hook に mise 版 herdr の場所を教える。Linux のみ)
 │   ├── ghostty/config       # Ghostty 設定 (macOS / Ubuntu デスクトップ)
 │   ├── terminator/   # Terminator 設定 (Ubuntu デスクトップ)
 │   ├── tmux/tmux.conf       # tmux 設定 (併存期間中のみ。herdr へ移行中)
@@ -107,6 +108,7 @@ dotfiles/
 
 ### herdr (マルチプレクサ。tmux から移行中: docs/herdr-migration.md)
 
+- 本体は mise だけで管理する。`herdr update` や公式 installer は使わず `mise upgrade` で上げる。`~/.local/bin/herdr` があれば bootstrap が消す
 - prefix: `Ctrl+T`（tmux 時代を踏襲）
 - 案A「1段スライド」: workspace = repo / tab = branch・worktree / pane = 作業
 - pane 移動: Shift+矢印 / tab 移動: Alt+←→ / workspace 移動: Alt+↑↓
