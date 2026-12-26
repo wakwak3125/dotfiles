@@ -1,6 +1,6 @@
 # AGENTS.md - dotfiles
 
-macOS / Ubuntu (ネイティブ・WSL2) 対応の dotfiles リポジトリ。
+macOS / Ubuntu (ネイティブ・WSL2) / Windows (mise) 対応の dotfiles リポジトリ。
 シェル、エディタ、ターミナル、開発ツールの設定を一元管理する。
 このファイルはこのリポジトリで作業するエージェント向けの指示で、Claude Code は `CLAUDE.md` からの import で読む。
 全プロジェクト共通の個人指示は `agents/{claude,codex}/global/` にあり、このファイルとは別物。
@@ -61,6 +61,8 @@ dotfiles/
 │   ├── herdr/config.toml    # herdr 設定 (prefix: Ctrl+T)
 │   ├── hunk/config.toml     # hunk 設定 (git の既定 pager。テーマは herdr と揃えて kanagawa)
 │   ├── karabiner/    # Karabiner-Elements 設定 (macOS)
+│   ├── windows/mise/config.toml # Windows 用ランタイムと CLI (Node.js、Java、Rust、Codex CLI など)
+│   ├── windows/profile.ps1 # PowerShell 7 で mise を有効化
 │   ├── mise/config.toml    # ランタイム管理 (Go, Java, Node, Rust, CLI tools)
 │   ├── sheldon/plugins.toml # zsh プラグイン管理
 │   ├── starship.toml        # プロンプトテーマ
@@ -76,6 +78,7 @@ dotfiles/
 ├── pbpaste           # pbpaste polyfill (Linux/WSL)
 ├── server/           # 自宅サーバー用 (server-profile: eco/stream/performance 切替 CLI + systemd unit、gui: GUI の起動・停止 CLI、security-check: カーネル更新と外から届くポートの確認 CLI。install.sh で /usr/local/sbin 等へコピー)
 ├── script/           # インストール・ユーティリティスクリプト
+│   ├── windows.ps1   # Windows ネイティブの mise セットアップ
 │   ├── bootstrap.sh  # 初期セットアップ (symlink 作成、gh skill install 含む)
 │   ├── install-agent-skills.sh # `gh skill` による個人 skills インストール
 │   ├── link-claude-agents.sh # dotfiles と agent-private の subagent 定義を ~/.claude/agents に張る
@@ -111,6 +114,11 @@ dotfiles/
 - Neovim の IME 切替は ibus (`xkb:us::eng`) を使う。Karabiner の Ctrl+T で IME オフは macOS 専用
 - 自宅サーバーは Linux アカウントを用途で分ける。個人用は `wakwak`、仕事用は `work` (sudo なし、docker グループ所属)。vagus と memex は `work` で動かす。ssh の接続名は `wakwak-server-personal` が `wakwak`、`wakwak-server-work` が `work` で、どちらも同じホストの Tailscale 経由。`work` の bootstrap は sudo が要る手順を飛ばすので、apt の導入は `wakwak` で済ませておく
 - 自宅サーバー (wakwak-server) は `multi-user.target` で起動する。GUI は `sudo gui on` / `sudo gui off` で必要なときだけ起動・停止する。GDM は自動ログインにしてある。Wayland の RustDesk はログイン画面を操作できないため。設定は `server/install.sh` が入れる
+
+### Windows (ネイティブ)
+
+- PowerShell 7 で `./script/windows.ps1` を実行する。~/.config/mise は config/windows/mise へのジャンクション。PowerShell 7 は config/windows/profile.ps1 で mise を有効化する。Windows のみの変更は bootstrap.sh や Unix 用の設定に入れない。
+- Windows 用設定の変更後は mise install、mise doctor と各 CLI の起動を確認する。
 
 ### WSL2
 

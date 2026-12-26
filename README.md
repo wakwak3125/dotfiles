@@ -25,6 +25,33 @@ Bootstrap installs Antigravity CLI (`agy`) via mise, merges `agents/agy/global/s
 - The Karabiner-based "IME off on Ctrl+T" is macOS only.
 - `mise install` hits the GitHub API heavily; export `GITHUB_TOKEN` before bootstrap on a fresh machine to avoid rate limits.
 
+## Windows (native)
+
+From a Windows checkout, run in PowerShell 7 with WinGet available:
+
+```powershell
+./script/windows.ps1
+```
+
+This installs mise if needed, links `~/.config/mise` to `config/windows/mise`
+with a directory junction and adds mise shims to the user PATH for PowerShell,
+cmd and GUI tools. The PowerShell 7 profile loads `config/windows/profile.ps1` to activate mise.
+Sign out and back in to refresh existing environments.
+Run `mise current` and `codex --version` to verify the installation.
+
+The Windows x64 config manages Node.js, npm, pnpm, Stream Deck CLI, Codex CLI,
+Microsoft OpenJDK, Rust via rustup, Google Cloud CLI, herdr and FFmpeg.
+When updating FFmpeg, change both the version and the full-build asset name.
+The bootstrap leaves existing system installations in place.
+
+Keep the checkout in place. Edit the Windows config in this repo and run
+`mise install` after changes. The macOS and Linux tool list stays separate.
+
+When migrating from Volta, check `volta list all` first. Verify the tools in
+the bootstrap shell before uninstalling Volta from Windows Installed Apps.
+Machine PATH entries take precedence over user shims. Check `where.exe node`,
+`where.exe npm` and `mise doctor` in a fresh shell after removal.
+
 ## WSL2 Notes
 
 - Run this repository inside the WSL filesystem, not under `/mnt/c`, to avoid slow file watching and permission edge cases.
