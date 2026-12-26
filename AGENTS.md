@@ -2,7 +2,8 @@
 
 macOS / Ubuntu (ネイティブ・WSL2) / Windows (mise) 対応の dotfiles リポジトリ。
 シェル、エディタ、ターミナル、開発ツールの設定を一元管理する。
-このファイルはこのリポジトリで作業するエージェント向けの指示で、Claude Code は `CLAUDE.md` からの import で読む。
+このファイルはこのリポジトリで作業するエージェント向けの指示で、Claude Code・Codex・Antigravity のどれもが直接読む。
+直下に `CLAUDE.md` や `CLAUDE.local.md` を置くと Claude Code がこのファイルを読まなくなるので、置かない。
 全プロジェクト共通の個人指示は `agents/{claude,codex}/global/` にあり、このファイルとは別物。
 
 ## 必ず守ること
@@ -39,7 +40,6 @@ macOS / Ubuntu (ネイティブ・WSL2) / Windows (mise) 対応の dotfiles リ�
 ```
 dotfiles/
 ├── AGENTS.md         # このリポジトリで作業するエージェント向けの指示 (実体)
-├── CLAUDE.md         # AGENTS.md を import するだけの入口 (Claude Code 用)
 ├── .claude-plugin/   # agents/plugins を登録する marketplace.json
 ├── agents/           # Claude Code / Codex / Antigravity CLI 向け agent 共通資産
 │   ├── agy/          # Antigravity CLI 用設定
