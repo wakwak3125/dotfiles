@@ -41,7 +41,11 @@ Run `mise current` and `codex --version` to verify the installation.
 
 The Windows x64 config manages Node.js, npm, pnpm, Stream Deck CLI, Codex CLI,
 Microsoft OpenJDK, Rust via rustup, Google Cloud CLI, herdr and FFmpeg.
-When updating FFmpeg, change both the version and the full-build asset name.
+Run `mise up` to update Stream Deck CLI, Codex CLI, Google Cloud CLI and herdr.
+Review `mise outdated --bump` before manually updating the pinned tools.
+Keep Node.js and Microsoft OpenJDK on supported LTS releases. Node supplies npm.
+Use the native pnpm build and a stable Rust toolchain. When updating FFmpeg,
+change both the version and the full-build asset name.
 The bootstrap leaves existing system installations in place.
 
 Keep the checkout in place. Edit the Windows config in this repo and run

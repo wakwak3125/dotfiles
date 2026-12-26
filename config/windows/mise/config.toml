@@ -1,14 +1,16 @@
 [tools]
-# npm must precede Node's bundled npm on PATH.
-"npm:npm" = "11.0.0"
-"npm:pnpm" = "9.15.3"
-"npm:@elgato/cli" = "1.1.0"
-node = "22.13.0"
-"npm:@openai/codex" = "latest"
+# Pin LTS runtimes and the Rust stable toolchain. Use npm bundled with Node.
+node = "26.15.1"
+java = "microsoft-21.0.13.1"
+rust = "1.101.0"
 
-# Keep the native Windows builds used by existing projects.
-java = "microsoft-21.0.7"
-rust = "1.83.0"
-gcloud = "470.0.0"
-"github:herdrdev/herdr" = "0.9.5"
-"github:GyanD/codexffmpeg" = { version = "7.1", asset_pattern = "ffmpeg-7.1-full_build.zip" }
+# Use the native Windows build. The npm package's launcher requires sh.
+pnpm = "12.30.1"
+# Keep the Gyan full build and its release asset in sync.
+"github:GyanD/codexffmpeg" = { version = "9.1", asset_pattern = "ffmpeg-9.1-full_build.zip" }
+
+# Standalone CLIs follow stable releases on mise up.
+"npm:@elgato/cli" = "latest"
+"npm:@openai/codex" = "latest"
+gcloud = "latest"
+"github:herdrdev/herdr" = "latest"
