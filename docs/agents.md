@@ -9,10 +9,10 @@
 |---|---|---|---|
 | 個人の共通指示 | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/AGENTS.md` |
 | org の指示 (`~/src/github.com/<org>/`) | `CLAUDE.md` を自動で読む | 自動では読まない | 自動では読まない |
-| リポジトリの指示 | `CLAUDE.md` | `AGENTS.md` | `AGENTS.md` |
+| リポジトリの指示 | `AGENTS.md` (`CLAUDE.md` があればそちら) | `AGENTS.md` | `AGENTS.md` |
 
 - Codex と Antigravity が親をたどるのはリポジトリのルートまでで、その上にある org の `AGENTS.md` には届かない ([Codex](https://github.com/openai/codex/blob/main/codex-rs/core/src/agents_md.rs)、[Antigravity](https://antigravity.google/docs/rules/))。そのため共通指示に「作業の前に自分で読む」と書いてある
-- リポジトリの指示は `AGENTS.md` を実体とし、`CLAUDE.md` から `@AGENTS.md` で import する。Claude Code は `AGENTS.md` を直接読めるが、上位のディレクトリに `CLAUDE.md` があると読まない ([Claude Code](https://code.claude.com/docs/en/memory#agents-md))
+- このリポジトリの指示は `AGENTS.md` だけに置く。Claude Code は v2.1.277 から `AGENTS.md` を直接読むが、作業ディレクトリかその上に `CLAUDE.md` か `CLAUDE.local.md` があると読まない。`~/.claude/CLAUDE.md` はこの判定に含まれない。org の `CLAUDE.md` があるディレクトリの下では、リポジトリの `CLAUDE.md` から `@AGENTS.md` で import する ([Claude Code](https://code.claude.com/docs/en/memory#agents-md))
 - 指示をサブディレクトリの `AGENTS.md` に分けない。Antigravity は作業ディレクトリより下のファイルを読まない
 - Antigravity は 24,000 バイトを超えた指示ファイルを切り詰める。`AGENTS.md` はそれより小さく保つ
 
