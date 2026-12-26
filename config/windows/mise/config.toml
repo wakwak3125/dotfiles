@@ -1,0 +1,14 @@
+[tools]
+# npm must precede Node's bundled npm on PATH.
+"npm:npm" = "11.0.0"
+"npm:pnpm" = "9.15.3"
+"npm:@elgato/cli" = "1.1.0"
+node = "22.13.0"
+"npm:@openai/codex" = "latest"
+
+# Keep the native Windows builds used by existing projects.
+java = "microsoft-21.0.7"
+rust = "1.83.0"
+gcloud = "470.0.0"
+"github:herdrdev/herdr" = "0.9.5"
+"github:GyanD/codexffmpeg" = { version = "7.1", asset_pattern = "ffmpeg-7.1-full_build.zip" }
